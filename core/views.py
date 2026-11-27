@@ -101,8 +101,226 @@ def ensure_demo_data():
         courses[name] = c
 
     if User.objects.filter(username='ana.demo@udd.cl').exists():
+        seed_extra_community(courses)
+        return
+def seed_extra_community(courses):
+    """Agrega 22 usuarios (13 estudiantes + 9 tutores), reseñas y 8 grupos abiertos sin borrar datos previos."""
+    if User.objects.filter(username='valentina.castro@udd.cl').exists():
         return
 
+    extra_students = [
+        ('valentina.castro@udd.cl', 'Valentina Castro', 'Ingeniería Civil Informática', '2do año', 'Presencial',
+         'Prefiero avanzar con ejercicios tipo certamen en biblioteca.',
+         ['Preparar certamen', 'Resolver guías'],
+         ['Lun-H5', 'Mar-H5', 'Jue-H5', 'Vie-H3', 'Sab-H2'], '#0B4AA2',
+         ['Cálculo Diferencial', 'Programación']),
+
+        ('tomas.herrera@udd.cl', 'Tomás Herrera', 'Ingeniería Civil Industrial', '2do año', 'Ambos',
+         'Busco equipo constante para no estudiar a última hora antes de los controles.',
+         ['Preparar certamen', 'Trabajo en equipo'],
+         ['Lun-H6', 'Mar-H4', 'Mar-H6', 'Jue-H6', 'Sab-H3'], '#1D4ED8',
+         ['Cálculo Diferencial', 'Taller de Física I']),
+
+        ('catalina.fuentes@udd.cl', 'Catalina Fuentes', 'Ingeniería Civil Informática', '3er año', 'Online',
+         'Me gusta ordenar apuntes en conjunto y repasar consultas SQL.',
+         ['Explicación práctica', 'Trabajo en equipo'],
+         ['Lun-H5', 'Mie-H5', 'Jue-H5', 'Vie-H3'], '#0369A1',
+         ['Base de Datos', 'Taller de Métodos de Innovación Ágiles']),
+
+        ('benjamin.riquelme@udd.cl', 'Benjamín Riquelme', 'Ingeniería Civil Plan Común', '1er año', 'Presencial',
+         'Recién entrando a cálculo y física, apañador para hacer guías completas.',
+         ['Partir desde cero', 'Resolver guías'],
+         ['Lun-H5', 'Mar-H5', 'Mie-H4', 'Jue-H6', 'Sab-H2'], '#2563EB',
+         ['Cálculo Diferencial', 'Taller de Física I', 'Álgebra']),
+
+        ('antonia.navarro@udd.cl', 'Antonia Navarro', 'Ingeniería Comercial', '2do año', 'Ambos',
+         'Necesito repasar probabilidades y optimización con alguien ordenado.',
+         ['Preparar certamen', 'Estudio silencioso'],
+         ['Mar-H4', 'Mar-H5', 'Jue-H5', 'Vie-H3'], '#1E40AF',
+         ['Estadística', 'Cálculo Diferencial']),
+
+        ('vicente.munoz@udd.cl', 'Vicente Muñoz', 'Ingeniería Civil Informática', '2do año', 'Presencial',
+         'Apañando para debuggear laboratorios y hacer ejercicios de cinemática.',
+         ['Explicación práctica', 'Resolver guías'],
+         ['Lun-H6', 'Mar-H6', 'Jue-H6', 'Sab-H2', 'Sab-H3'], '#0284C7',
+         ['Programación', 'Taller de Física I']),
+
+        ('francisca.morales@udd.cl', 'Francisca Morales', 'Ingeniería Civil Industrial', '3er año', 'Ambos',
+         'Estudio con bloques Pomodoro de 50 min, cero distracciones.',
+         ['Estudio silencioso', 'Preparar certamen'],
+         ['Lun-H5', 'Mar-H5', 'Jue-H5', 'Vie-H4'], '#0B4AA2',
+         ['Estadística', 'Taller de Métodos de Innovación Ágiles']),
+
+        ('cristobal.diaz@udd.cl', 'Cristóbal Díaz', 'Ingeniería Civil Informática', '2do año', 'Online',
+         'Busco dupla para practicar Python, SQL y repasar derivadas.',
+         ['Resolver guías', 'Explicación práctica'],
+         ['Lun-H6', 'Mar-H5', 'Jue-H6', 'Sab-H3'], '#1D4ED8',
+         ['Cálculo Diferencial', 'Programación', 'Base de Datos']),
+
+        ('javiera.campos@udd.cl', 'Javiera Campos', 'Ingeniería Civil Plan Común', '1er año', 'Presencial',
+         'Me sirve mucho explicar en voz alta en pizarra para fijar la materia.',
+         ['Trabajo en equipo', 'Partir desde cero'],
+         ['Mar-H4', 'Mie-H3', 'Jue-H5', 'Sab-H2'], '#0369A1',
+         ['Álgebra', 'Taller de Física I']),
+
+        ('martin.salazar@udd.cl', 'Martín Salazar', 'Ingeniería Civil Industrial', '2do año', 'Presencial',
+         'Tengo varias guías resueltas de semestres pasados para compartir.',
+         ['Preparar certamen', 'Resolver guías'],
+         ['Lun-H5', 'Mar-H6', 'Jue-H5', 'Vie-H3'], '#2563EB',
+         ['Cálculo Diferencial', 'Estadística']),
+
+        ('isidora.bravo@udd.cl', 'Isidora Bravo', 'Ingeniería Civil Informática', '3er año', 'Ambos',
+         'Organizada con horarios, busco gente puntual para proyectos y pruebas.',
+         ['Trabajo en equipo', 'Explicación práctica'],
+         ['Lun-H6', 'Mar-H5', 'Jue-H6', 'Vie-H3', 'Sab-H3'], '#1E3A8A',
+         ['Programación', 'Base de Datos', 'Taller de Métodos de Innovación Ágiles']),
+
+        ('joaquin.vega@udd.cl', 'Joaquín Vega', 'Ingeniería Civil Plan Común', '1er año', 'Presencial',
+         'Quiero subir notas en el segundo certamen de cálculo y física.',
+         ['Preparar certamen', 'Partir desde cero'],
+         ['Lun-H5', 'Mar-H4', 'Mar-H5', 'Jue-H6', 'Sab-H2'], '#0284C7',
+         ['Cálculo Diferencial', 'Taller de Física I', 'Álgebra']),
+
+        ('emilia.cardenas@udd.cl', 'Emilia Cárdenas', 'Ingeniería Civil Industrial', '2do año', 'Online',
+         'Disponible después de almuerzo y sábados en la mañana para repasar.',
+         ['Resolver guías', 'Estudio silencioso'],
+         ['Mar-H5', 'Jue-H5', 'Vie-H3', 'Sab-H2', 'Sab-H3'], '#0B4AA2',
+         ['Taller de Física I', 'Estadística']),
+    ]
+
+    created_students = []
+    for email, name, career, yr, mod, bio, interests, slots, color, c_names in extra_students:
+        if User.objects.filter(username=email).exists():
+            continue
+        u = User.objects.create_user(email, email, 'demo1234', first_name=name)
+        p = Profile.objects.create(
+            user=u, full_name=name, career=career, year_label=yr, modality=mod,
+            bio=bio, primary_role='estudiante', interests=interests,
+            availability_slots=slots, avatar_color=color, onboarding_completed=True,
+        )
+        for cn in c_names:
+            if cn in courses:
+                UserCourse.objects.get_or_create(profile=p, course=courses[cn], defaults={'role': 'estudiante'})
+        created_students.append(p)
+
+    extra_tutors = [
+        ('ignacio.valenzuela@udd.cl', 'Ignacio Valenzuela', 'Ingeniería Civil Informática', '4to año', 'Ambos', 11000,
+         'Ayudante de Cálculo Diferencial y Álgebra hace 2 años.',
+         'Vamos directo a los ejercicios que entran en certamen con pauta paso a paso.',
+         ['Preparar certamen', 'Resolver guías'],
+         ['Lun-H5', 'Mar-H5', 'Jue-H5', 'Sab-H2'], '#0F766E',
+         ['Cálculo Diferencial', 'Álgebra'],
+         [(5, 'Clarísimo para explicar límites y derivadas implícitas.'), (5, 'Súper puntual y trae material propio.')]),
+
+        ('constanza.silva@udd.cl', 'Constanza Silva', 'Ingeniería Civil Industrial', '5to año', 'Presencial', 15000,
+         'Ex ayudante coordinadora de Taller de Física I y Cálculo.',
+         'Metodología visual para diagramas de cuerpo libre, energía y optimización.',
+         ['Explicación práctica', 'Preparar certamen'],
+         ['Lun-H6', 'Mar-H4', 'Mar-H6', 'Jue-H6'], '#047857',
+         ['Taller de Física I', 'Cálculo Diferencial'],
+         [(5, 'Me salvó el ramo literalmente, 10/10.'), (5, 'Explica mejor que en cátedra.')]),
+
+        ('felipe.araya@udd.cl', 'Felipe Araya', 'Ingeniería Civil Informática', '4to año', 'Online', 10000,
+         'Desarrollador Python/SQL y ayudante de laboratorio de Programación.',
+         'Programamos juntos compartiendo pantalla para que entiendas la lógica de verdad.',
+         ['Partir desde cero', 'Explicación práctica'],
+         ['Lun-H5', 'Mar-H6', 'Jue-H6', 'Vie-H3', 'Sab-H3'], '#0E7490',
+         ['Programación', 'Base de Datos'],
+         [(5, 'Súper claro y cero enredado.'), (4, 'Excelente para destrabar tareas.')]),
+
+        ('fernanda.espinoza@udd.cl', 'Fernanda Espinoza', 'Ingeniería Civil Industrial', '4to año', 'Ambos', 12500,
+         'Ayudante de Estadística aplicada y Probabilidades.',
+         'Te ayudo con distribuciones, pruebas de hipótesis y uso de calculadora/Python.',
+         ['Preparar certamen', 'Resolver guías'],
+         ['Mar-H5', 'Jue-H5', 'Vie-H3', 'Sab-H2'], '#0F766E',
+         ['Estadística', 'Cálculo Diferencial'],
+         [(5, 'Por fin entendí Bayes y distribución normal.'), (5, 'Muy paciente y ordenada.')]),
+
+        ('gabriel.ortiz@udd.cl', 'Gabriel Ortiz', 'Ingeniería Civil Informática', '5to año', 'Presencial', 13000,
+         '3 años haciendo clases particulares de Física I y Álgebra Lineal.',
+         'Enfoque 100% práctico: teoría justa y muchos problemas resueltos en pizarra.',
+         ['Resolver guías', 'Explicación práctica'],
+         ['Lun-H6', 'Mar-H5', 'Jue-H5', 'Sab-H3'], '#065F46',
+         ['Taller de Física I', 'Álgebra'],
+         [(5, 'Muy buena onda y seca su metodología.'), (4, 'Recomendado si te cuesta física.')]),
+
+        ('paula.contreras@udd.cl', 'Paula Contreras', 'Ingeniería Civil Industrial', '4to año', 'Online', 9000,
+         'Mentora de Innovación Ágil y ayudante de Estadística.',
+         'Te ayudo a estructurar sprints, validar prototipos y preparar presentaciones.',
+         ['Trabajo en equipo', 'Explicación práctica'],
+         ['Lun-H5', 'Mar-H4', 'Jue-H6', 'Vie-H3'], '#047857',
+         ['Taller de Métodos de Innovación Ágiles', 'Estadística'],
+         [(5, 'Nos ayudó a ordenar todo el proyecto antes de la entrega.'), (5, 'Súper accesible y clara.')]),
+
+        ('nicolas.guzman@udd.cl', 'Nicolás Guzmán', 'Ingeniería Civil Informática', '5to año', 'Ambos', 14500,
+         'Ayudante senior de Programación y Cálculo hace 4 semestres.',
+         'Ideal para preparar pruebas difíciles o subir nota desde 4.0 a 6.5.',
+         ['Preparar certamen', 'Explicación práctica'],
+         ['Lun-H6', 'Mar-H5', 'Jue-H6', 'Sab-H2', 'Sab-H3'], '#0E7490',
+         ['Programación', 'Cálculo Diferencial'],
+         [(5, 'Crack total en Python y C.'), (5, 'Vale completamente la pena.')]),
+
+        ('amanda.tapia@udd.cl', 'Amanda Tapia', 'Ingeniería Civil Industrial', '3er año', 'Presencial', 8500,
+         'Tutora par en Plan Común para Álgebra y Física I.',
+         'Clases cercanas desde cero, sin miedo a preguntar lo más básico.',
+         ['Partir desde cero', 'Resolver guías'],
+         ['Mar-H4', 'Mar-H5', 'Jue-H5', 'Sab-H2'], '#0F766E',
+         ['Álgebra', 'Taller de Física I'],
+         [(5, 'Mucha paciencia y súper económica.'), (5, 'Excelente disposición.')]),
+
+        ('rodrigo.figueroa@udd.cl', 'Rodrigo Figueroa', 'Ingeniería Civil Informática', '4to año', 'Online', 11500,
+         'Ayudante titular de Base de Datos y Desarrollo Web.',
+         'Modelamiento entidad-relación, normalización, SQL avanzado y Python.',
+         ['Explicación práctica', 'Resolver guías'],
+         ['Lun-H5', 'Mar-H6', 'Jue-H6', 'Vie-H3'], '#065F46',
+         ['Base de Datos', 'Programación'],
+         [(5, 'Explicó joins y subconsultas en 20 minutos.'), (4, 'Muy buen tutor, rápido y directo.')]),
+    ]
+
+    for idx, (email, name, career, yr, mod, rate, exp, bio, interests, slots, color, c_names, revs) in enumerate(extra_tutors):
+        if User.objects.filter(username=email).exists():
+            continue
+        u = User.objects.create_user(email, email, 'demo1234', first_name=name)
+        p = Profile.objects.create(
+            user=u, full_name=name, career=career, year_label=yr, modality=mod,
+            hourly_rate=rate, experience=exp, bio=bio, primary_role='ayudante',
+            interests=interests, availability_slots=slots, avatar_color=color, onboarding_completed=True,
+        )
+        for cn in c_names:
+            if cn in courses:
+                UserCourse.objects.get_or_create(profile=p, course=courses[cn], defaults={'role': 'ayudante'})
+        for r_idx, (stars, comment) in enumerate(revs):
+            if created_students:
+                reviewer = created_students[(idx * 2 + r_idx) % len(created_students)]
+                Review.objects.create(tutor=p, student=reviewer, rating=stars, comment=comment)
+
+    # 8 grupos de estudio abiertos adicionales
+    if len(created_students) >= 8:
+        extra_groups = [
+            (created_students[0], 'Cálculo Diferencial', 'Guía de Optimización y Tasas Relacionadas',
+             'Resolviendo ejercicios difíciles paso a paso antes del control.', 'Lun', 'H5', 'Biblioteca · Piso 2', 'Presencial', ['Preparar certamen', 'Resolver guías'], 5),
+            (created_students[1], 'Taller de Física I', 'Taller Dinámica Rotacional y Trabajo',
+             'Traemos pautas de años pasados para comparar resultados.', 'Mar', 'H6', 'Salas de Estudio · Edificio A', 'Presencial', ['Preparar certamen', 'Trabajo en equipo'], 6),
+            (created_students[2], 'Base de Datos', 'Práctica de Consultas SQL y Normalización',
+             'Repasando MER y queries complejas en MySQL/SQLite.', 'Jue', 'H5', 'Online (Zoom / Meet)', 'Online', ['Explicación práctica', 'Trabajo en equipo'], 5),
+            (created_students[3], 'Álgebra', 'Repaso Matrices y Sistemas Lineales',
+             'Desde cero para asegurar buena base antes de la prueba.', 'Sab', 'H2', 'Biblioteca · Piso 2', 'Presencial', ['Partir desde cero', 'Resolver guías'], 4),
+            (created_students[4], 'Estadística', 'Ejercicios de Probabilidad y Variables Aleatorias',
+             'Hacemos la guía completa en bloque silencioso y luego comparamos.', 'Mar', 'H4', 'Salas de Estudio · Edificio A', 'Presencial', ['Estudio silencioso', 'Preparar certamen'], 5),
+            (created_students[5], 'Programación', 'Club de Debugging · Python y Recursión',
+             'Si te trabaste en un laboratorio, pásate y lo sacamos entre todos.', 'Jue', 'H6', 'Patio / Casino Central', 'Presencial', ['Explicación práctica', 'Resolver guías'], 6),
+            (created_students[6], 'Taller de Métodos de Innovación Ágiles', 'Feedback de Prototipos y Pitch',
+             'Probamos nuestras demos entre equipos para pulir la presentación.', 'Vie', 'H3', 'Salas de Estudio · Edificio A', 'Presencial', ['Trabajo en equipo', 'Preparar certamen'], 6),
+            (created_students[7], 'Cálculo Diferencial', 'Repaso Sábado · Derivadas e Integrales',
+             'Sesión online relajada para llegar tranquilo al lunes.', 'Sab', 'H3', 'Online (Zoom / Meet)', 'Online', ['Resolver guías', 'Explicación práctica'], 5),
+        ]
+        for creator, cname, title, desc, day, mod, loc, modality, ints, spots in extra_groups:
+            if cname in courses:
+                g = StudyGroup.objects.create(
+                    creator=creator, course=courses[cname], title=title, description=desc,
+                    day=day, module=mod, location=loc, modality=modality, interests=ints, max_spots=spots,
+                )
+                g.members.add(creator)
     # 1. Cuenta Demo (Ana)
     ana_u = User.objects.create_user('ana.demo@udd.cl', 'ana.demo@udd.cl', 'demo1234', first_name='Ana Morales')
     ana = Profile.objects.create(
