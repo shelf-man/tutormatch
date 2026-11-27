@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="space-y-5">
+    <div class="flex items-start justify-between">
+        <div>
+            <p class="text-[11px] font-bold tracking-[0.12em] text-[#0B4AA2] uppercase mb-1">
+                {% if profile.is_estudiante and profile.is_ayudante %}ESTUDIANTE · AYUDANTE
+                {% elif profile.is_ayudante %}AYUDANTE
+                {% else %}ESTUDIANTE{% endif %}
+            </p>
+            <h1 class="text-2xl font-extrabold text-slate-900">Hola, {{ profile.first_name_display }}</h1>
+            <p class="text-sm text-slate-500">¿Qué necesitas hoy?</p>
+        </div>
+        <a href="{% url 'profile' %}" class="text-xs font-semibold text-[#0B4AA2] hover:underline mt-1">
+            Ver mi perfil
+        </a>
+    </div>
+
+    <!-- Tarjetas por cada ramo inscrito -->
+    <div class="space-y-3">
+        {% for uc in user_courses %}
+        <a href="{% url 'explore' %}?course={{ uc.course.id }}" class="block bg-white rounded-2xl border border-slate-200/80 p-4 hover:border-[#0B4AA2] hover:shadow-md transition shadow-sm">
+            <div class="flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 {% if uc.role == 'ayudante' %}bg-emerald-50 text-emerald-700{% else %}bg-blue-50 text-[#0B4AA2]{% endif %}">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-[10px] font-bold tracking-wider uppercase {% if uc.role == 'ayudante' %}text-emerald-600{% else %}text-[#0B4AA2]{% endif %}">
+                        {% if uc.role == 'ayudante' %}AYUDANTE EN{% else %}ESTUDIANTE EN{% endif %}
+                    </p>
+                    <h2 class="text-base font-bold text-slate-900 mt-0.5">{{ uc.course.name }}</h2>
+                    <p class="text-xs text-slate-500 mt-1">
+                        {% if uc.role == 'ayudante' %}
+                        Encuentra estudiantes que buscan ayuda u ofrece tu clase particular.
+                        {% else %}
+                        Busca ayudantes, clases particulares y grupos de estudio de este ramo.
+                        {% endif %}
+                    </p>
+                </div>
+                <span class="text-slate-300 font-bold self-center">→</span>
+            </div>
+        </a>
+        {% empty %}
+        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center">
+            <p class="text-sm font-semibold text-slate-700">Aún no tienes ramos configurados</p>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Agrega tus ramos para ver grupos de estudio y ayudantes compatibles.</p>
+            <a href="{% url 'profile_edit' %}" class="inline-block px-4 py-2 rounded-xl bg-[#0B4AA2] text-white text-xs font-semibold">
+                Agregar mis ramos
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Acción rápida publicar -->
+    <div class="bg-blue-50/70 border border-blue-100 rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div>
+            <p class="text-sm font-bold text-slate-900">¿Armas grupo o haces clases?</p>
+            <p class="text-xs text-slate-500">Publica un grupo de estudio o clase particular.</p>
+        </div>
+        <a href="{% url 'create_post' %}" class="px-3.5 py-2 rounded-xl bg-[#0B4AA2] text-white text-xs font-bold shrink-0 hover:bg-[#083A80] transition">
+            + Publicar
+        </a>
+    </div>
+
+    <!-- Mis grupos activos -->
+    {% if my_posts %}
+    <div>
+        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">Tus grupos y clases activas</h3>
+        <div class="space-y-2.5">
+            {% for post in my_posts %}
+            <a href="{% url 'explore' %}?course={{ post.course.id }}" class="block bg-white rounded-xl border border-slate-200/80 p-3.5 hover:border-[#0B4AA2] transition">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full {% if post.post_type == 'clase' %}bg-emerald-50 text-emerald-700{% else %}bg-blue-50 text-[#0B4AA2]{% endif %}">
+                        {{ post.get_post_type_display }}
+                    </span>
+                    <span class="text-[11px] text-slate-400">{{ post.participants.count }}/{{ post.max_spots }} cupos</span>
+                </div>
+                <p class="text-sm font-bold text-slate-900">{{ post.title }}</p>
+                <p class="text-xs text-slate-500 mt-0.5">{{ post.course.name }} · {{ post.schedule }}</p>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <p class="text-center text-[11px] text-slate-400 pt-2">TutorMatch · 2026 · Proyecto académico</p>
+</div>
+{% endblock %}

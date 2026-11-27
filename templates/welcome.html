@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="flex flex-col justify-between min-h-[78vh]">
+    <div class="mt-10">
+        <p class="text-[11px] font-bold tracking-[0.14em] text-[#0B4AA2] uppercase mb-3">
+            HECHO PARA ESTUDIANTES
+        </p>
+        <h1 class="text-[32px] font-extrabold leading-[1.15] text-slate-900 tracking-tight mb-4">
+            Encuentra a alguien de tu ramo para estudiar
+        </h1>
+        <p class="text-slate-500 text-[15px] leading-relaxed mb-8">
+            Conecta con estudiantes y ayudantes de tu universidad para armar grupos de estudio u ofrecer clases particulares.
+        </p>
+
+        <div class="space-y-3">
+            <a href="{% url 'register' %}" class="w-full py-3.5 px-5 rounded-xl bg-[#0B4AA2] hover:bg-[#083A80] text-white font-semibold text-sm flex items-center justify-center gap-2 transition shadow-sm">
+                <span>Crear cuenta</span>
+                <span>→</span>
+            </a>
+            <a href="{% url 'login' %}" class="w-full py-3.5 px-5 rounded-xl bg-white hover:bg-slate-50 text-[#0B4AA2] font-semibold text-sm border border-slate-200 flex items-center justify-center transition">
+                Iniciar sesión
+            </a>
+        </div>
+    </div>
+
+    <footer class="text-center text-xs text-slate-400 pt-10">
+        TutorMatch · 2026 · Proyecto académico
+    </footer>
+</div>
+{% endblock %}

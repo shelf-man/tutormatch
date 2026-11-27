@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="space-y-5">
+    <!-- Cabecera Match -->
+    <div class="text-center pt-2">
+        <div class="w-14 h-14 mx-auto rounded-2xl {% if kind == 'tutor' %}bg-emerald-600{% else %}bg-[#0B4AA2]{% endif %} text-white text-2xl flex items-center justify-center shadow-lg mb-3">
+            ♥
+        </div>
+        <p class="text-[11px] font-bold tracking-[0.16em] {% if kind == 'tutor' %}text-emerald-700{% else %}text-[#0B4AA2]{% endif %} uppercase">
+            {% if kind == 'tutor' %}SOLICITUD INMEDIATA{% else %}ES UN MATCH{% endif %}
+        </p>
+        <h1 class="text-2xl font-extrabold text-slate-900 mt-1">
+            {% if has_exact_overlap %}¡Ambos están libres!{% else %}¡Conectaste con éxito!{% endif %}
+        </h1>
+        <p class="text-xs text-slate-500 mt-1">
+            Elige el módulo horario y el lugar para confirmar tu sesión al instante.
+        </p>
+    </div>
+
+    <!-- Tarjeta con quién hiciste match -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between shadow-sm">
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-full text-white font-bold flex items-center justify-center shrink-0" style="background-color: {{ partner.avatar_color }};">
+                {{ partner.initials }}
+            </div>
+            <div class="min-w-0">
+                <p class="text-[10px] font-bold text-slate-400 uppercase">
+                    {% if kind == 'tutor' %}CLASE CON{% elif kind == 'group' %}GRUPO ORGANIZADO POR{% else %}MATCH CON{% endif %}
+                </p>
+                <p class="text-sm font-bold text-slate-900 truncate">{{ partner.full_name }}</p>
+                <p class="text-xs text-slate-500 truncate">{{ partner.career }} · {{ partner.year_label }}</p>
+            </div>
+        </div>
+        <span class="w-7 h-7 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+    </div>
+
+    <!-- Formulario de confirmación -->
+    <form method="POST" class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-4 shadow-sm">
+        {% csrf_token %}
+        <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+            <span class="text-[11px] font-bold tracking-wider text-slate-400 uppercase">DETALLE DE LA SESIÓN</span>
+            <span class="text-[11px] font-bold text-emerald-600">● Lista para confirmar</span>
+        </div>
+
+        <div>
+            <p class="text-[10px] font-bold text-slate-400 uppercase">RAMO</p>
+            <p class="text-sm font-bold text-slate-900 mt-0.5">{{ course.name }}</p>
+            <p class="text-xs text-slate-500">{{ default_title }}</p>
+        </div>
+
+        <!-- Elegir módulo H -->
+        <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-2">
+                {% if has_exact_overlap %}ELIGE UN MÓDULO EN COMÚN{% else %}ELIGE UN MÓDULO DISPONIBLE{% endif %}
+            </label>
+            <div class="space-y-2">
+                {% for s in slot_options %}
+                <label class="block cursor-pointer">
+                    <input type="radio" name="slot_code" value="{{ s.code }}" class="peer hidden" {% if forloop.first %}checked{% endif %}>
+                    <div class="px-3.5 py-2.5 rounded-xl border border-slate-200 peer-checked:border-[#0B4AA2] peer-checked:bg-blue-50/50 flex items-center justify-between transition">
+                        <div>
+                            <p class="text-xs font-bold text-slate-900">{{ s.date_label }} · {{ s.module }}</p>
+                            <p class="text-[11px] text-slate-500">{{ s.time_range }}</p>
+                        </div>
+                        {% if s.is_overlap %}
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Coincide</span>
+                        {% endif %}
+                    </div>
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Lugar en campus -->
+        <div>
+            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1.5">LUGAR EN CAMPUS O MODALIDAD</label>
+            <select name="location" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800">
+                {% for place in campus_places %}
+                <option value="{{ place }}" {% if place == default_location %}selected{% endif %}>{{ place }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {% if kind == 'tutor' %}
+        <div class="flex items-center justify-between bg-emerald-50/70 border border-emerald-100 rounded-xl px-3.5 py-2.5">
+            <span class="text-xs font-semibold text-emerald-900">Valor clase (1 módulo)</span>
+            <span class="text-sm font-extrabold text-emerald-700">{{ formatted_price }}</span>
+        </div>
+        {% endif %}
+
+        <button type="submit" class="w-full py-3.5 rounded-xl {% if kind == 'tutor' %}bg-emerald-600 hover:bg-emerald-700{% else %}bg-[#0B4AA2] hover:bg-[#083A80]{% endif %} text-white font-bold text-sm transition shadow-md">
+            ✓ Confirmar sesión
+        </button>
+
+        <a href="{% if kind == 'tutor' %}{% url 'discover_tutors' %}{% else %}{% url 'discover_groups' %}{% endif %}"
+            class="block text-center text-xs font-semibold text-slate-400 hover:text-slate-600 pt-1">
+            Quizás después
+        </a>
+    </form>
+</div>
+{% endblock %}

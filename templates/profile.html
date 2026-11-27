@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="space-y-4">
+    <div>
+        <p class="text-[11px] font-bold tracking-[0.14em] text-[#0B4AA2] uppercase mb-1">MI CUENTA</p>
+        <h1 class="text-2xl font-extrabold text-slate-900">Mi perfil</h1>
+    </div>
+
+    <!-- Cabecera -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center gap-4 shadow-sm">
+        <div class="w-14 h-14 rounded-full text-white font-bold text-lg flex items-center justify-center shrink-0" style="background-color: {{ profile.avatar_color }};">
+            {{ profile.initials }}
+        </div>
+        <div class="min-w-0">
+            <div class="flex flex-wrap gap-1.5 mb-1">
+                {% if profile.is_estudiante %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0B4AA2] border border-blue-200">Estudiante</span>
+                {% endif %}
+                {% if profile.is_ayudante %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Ayudante · {{ profile.formatted_rate }}/mód</span>
+                {% endif %}
+            </div>
+            <h2 class="text-base font-bold text-slate-900 truncate">{{ profile.full_name }}</h2>
+            <p class="text-xs text-slate-500 truncate">{{ profile.career|default:"Estudiante" }} · {{ profile.year_label }}</p>
+        </div>
+    </div>
+
+    <!-- Mis ramos -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">Mis ramos y roles</h3>
+        {% if user_courses %}
+        <div class="space-y-2">
+            {% for uc in user_courses %}
+            <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-0">
+                <span class="text-sm font-medium text-slate-800">{{ uc.course.name }}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold {% if uc.role == 'ayudante' %}bg-emerald-50 text-emerald-700 border border-emerald-200{% else %}bg-blue-50 text-[#0B4AA2] border border-blue-200{% endif %}">
+                    {{ uc.get_role_display }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-xs text-slate-400">Aún no seleccionas ramos.</p>
+        {% endif %}
+    </div>
+
+    <!-- Horarios libres -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">Mis bloques libres ({{ formatted_slots|length }})</h3>
+        {% if formatted_slots %}
+        <div class="flex flex-wrap gap-1.5">
+            {% for slot in formatted_slots %}
+            <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-[#0B4AA2] text-[11px] font-semibold">{{ slot }}</span>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-xs text-slate-400">Edita tu perfil para marcar tus módulos H1–H10.</p>
+        {% endif %}
+    </div>
+
+    <!-- Intereses -->
+    {% if profile.interests %}
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm">
+        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5">Intereses de estudio</h3>
+        <div class="flex flex-wrap gap-1.5">
+            {% for tag in profile.interests %}
+            <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-medium">{{ tag }}</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Reseñas recibidas (si es tutor) -->
+    {% if reviews %}
+    <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-2.5">
+        <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tus reseñas</h3>
+            <span class="text-xs font-bold text-amber-600">★ {{ profile.avg_rating }} ({{ profile.review_count }})</span>
+        </div>
+        {% for r in reviews %}
+        <div class="text-xs border-t border-slate-100 pt-2">
+            <p class="font-bold text-slate-800">{{ r.student.first_name_display }} · <span class="text-amber-500">{{ r.rating }}★</span></p>
+            {% if r.comment %}<p class="text-slate-600 mt-0.5">"{{ r.comment }}"</p>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="space-y-2.5 pt-1">
+        <a href="{% url 'profile_edit' %}" class="w-full py-3.5 rounded-xl bg-[#0B4AA2] hover:bg-[#083A80] text-white font-semibold text-sm flex items-center justify-center transition shadow-sm">
+            ✎ Editar perfil y horarios H1–H10
+        </a>
+        <a href="{% url 'logout' %}" class="w-full py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-600 font-semibold text-sm border border-slate-200 flex items-center justify-center transition">
+            Cerrar sesión
+        </a>
+    </div>
+</div>
+{% endblock %}

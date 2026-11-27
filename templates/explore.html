@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% block header_right %}
+<a href="{% url 'create_post' %}" class="px-3 py-1.5 rounded-lg bg-[#0B4AA2] text-white text-xs font-bold hover:bg-[#083A80] transition">
+    + Publicar
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-4">
+    <div>
+        <p class="text-[11px] font-bold tracking-[0.14em] text-[#0B4AA2] uppercase mb-1">EXPLORAR</p>
+        <h1 class="text-2xl font-extrabold text-slate-900">
+            {% if selected_course %}{{ selected_course.name }}{% else %}Grupos, clases y tutores{% endif %}
+        </h1>
+    </div>
+
+    <!-- Filtro por ramo -->
+    <form method="GET" class="flex gap-2">
+        <input type="hidden" name="tab" value="{{ tab }}">
+        <select name="course" onchange="this.form.submit()" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:border-[#0B4AA2]">
+            <option value="">Todos los ramos</option>
+            {% for c in courses %}
+            <option value="{{ c.id }}" {% if selected_course and selected_course.id == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+        </select>
+        {% if tab == 'posts' %}
+        <select name="type" onchange="this.form.submit()" class="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium text-slate-700 focus:outline-none focus:border-[#0B4AA2]">
+            <option value="">Todo</option>
+            <option value="grupo" {% if post_type == 'grupo' %}selected{% endif %}>Grupos</option>
+            <option value="clase" {% if post_type == 'clase' %}selected{% endif %}>Clases</option>
+        </select>
+        {% endif %}
+    </form>
+
+    <!-- Pestañas: Grupos y Clases vs Personas -->
+    <div class="grid grid-cols-2 bg-slate-200/70 p-1 rounded-xl">
+        <a href="?tab=posts{% if selected_course %}&course={{ selected_course.id }}{% endif %}"
+            class="py-2 text-center text-xs font-bold rounded-lg transition {% if tab == 'posts' %}bg-white text-slate-900 shadow-sm{% else %}text-slate-500{% endif %}">
+            Grupos y Clases
+        </a>
+        <a href="?tab=people{% if selected_course %}&course={{ selected_course.id }}{% endif %}"
+            class="py-2 text-center text-xs font-bold rounded-lg transition {% if tab == 'people' %}bg-white text-slate-900 shadow-sm{% else %}text-slate-500{% endif %}">
+            Personas (Match)
+        </a>
+    </div>
+
+    <!-- TAB 1: GRUPOS DE ESTUDIO Y CLASES PARTICULARES -->
+    {% if tab == 'posts' %}
+    <div class="space-y-3">
+        {% for post in posts %}
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold {% if post.post_type == 'clase' %}bg-emerald-50 text-emerald-700 border border-emerald-200{% else %}bg-blue-50 text-[#0B4AA2] border border-blue-200{% endif %}">
+                        {{ post.get_post_type_display }}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">
+                        {{ post.modality }}
+                    </span>
+                </div>
+                {% if post.post_type == 'clase' %}
+                <span class="text-xs font-extrabold text-emerald-700">{{ post.formatted_price }}/hr</span>
+                {% endif %}
+            </div>
+
+            <div>
+                <p class="text-[11px] font-semibold text-[#0B4AA2]">{{ post.course.name }}</p>
+                <h2 class="text-base font-bold text-slate-900 mt-0.5">{{ post.title }}</h2>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">{{ post.description }}</p>
+            </div>
+
+            <div class="text-xs text-slate-500 space-y-1 bg-slate-50 rounded-xl p-2.5">
+                <p><strong class="text-slate-700">Horario:</strong> {{ post.schedule }}</p>
+                <p><strong class="text-slate-700">Organiza:</strong> {{ post.author.full_name }} ({{ post.author.user.email }})</p>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+                <span class="text-xs font-semibold text-slate-500">
+                    {{ post.participants.count }} / {{ post.max_spots }} cupos ocupados
+                </span>
+
+                <form method="POST" action="{% url 'toggle_join_post' post.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    {% if post.author == profile %}
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-500 text-xs font-semibold">Tu publicación</span>
+                    {% elif profile in post.participants.all %}
+                        <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-red-50 text-red-600 border border-red-200 text-xs font-bold hover:bg-red-100 transition">
+                            Salir
+                        </button>
+                    {% elif post.participants.count >= post.max_spots %}
+                        <span class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-400 text-xs font-semibold">Lleno</span>
+                    {% else %}
+                        <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#0B4AA2] text-white text-xs font-bold hover:bg-[#083A80] transition">
+                            {% if post.post_type == 'clase' %}Reservar cupo{% else %}Unirme{% endif %}
+                        </button>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+        {% empty %}
+        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center">
+            <p class="text-sm font-semibold text-slate-700">No hay publicaciones con este filtro</p>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Sé el primero en armar un grupo o publicar tu clase.</p>
+            <a href="{% url 'create_post' %}" class="inline-block px-4 py-2 rounded-xl bg-[#0B4AA2] text-white text-xs font-bold">
+                + Crear publicación
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- TAB 2: PERSONAS COMPATIBLES (ESTUDIANTES Y AYUDANTES) -->
+    {% else %}
+    <div class="space-y-3">
+        {% for m in memberships %}
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-full bg-[#0B4AA2] text-white font-bold text-sm flex items-center justify-center shrink-0">
+                        {{ m.profile.initials }}
+                    </div>
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-bold text-slate-900 truncate">{{ m.profile.full_name }}</h3>
+                        <p class="text-xs text-slate-500 truncate">{{ m.profile.university }} · {{ m.profile.career }}</p>
+                    </div>
+                </div>
+                {% if m.role == 'ayudante' %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Ayudante</span>
+                {% else %}
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-[#0B4AA2] border border-blue-200 shrink-0">Estudiante</span>
+                {% endif %}
+            </div>
+
+            <p class="text-xs font-semibold text-[#0B4AA2]">Ramo: {{ m.course.name }}</p>
+
+            {% if m.profile.bio %}
+            <p class="text-xs text-slate-600 italic border-l-2 border-slate-200 pl-2.5">"{{ m.profile.bio }}"</p>
+            {% endif %}
+
+            <div class="flex flex-wrap gap-2 text-[11px] text-slate-500">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100">Modalidad: {{ m.profile.modality }}</span>
+                {% if m.profile.availability %}
+                <span class="px-2.5 py-1 rounded-lg bg-slate-100">{{ m.profile.availability }}</span>
+                {% endif %}
+            </div>
+
+            <a href="mailto:{{ m.profile.user.email }}?subject=TutorMatch%20-%20{{ m.course.name|urlencode }}"
+                class="w-full py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#0B4AA2] text-xs font-bold flex items-center justify-center transition">
+                Contactar a {{ m.profile.first_name_display }} ({{ m.profile.user.email }})
+            </a>
+        </div>
+        {% empty %}
+        <div class="bg-white rounded-2xl border border-dashed border-slate-300 p-6 text-center">
+            <p class="text-sm font-semibold text-slate-700">No encontramos personas en este ramo todavía</p>
+            <p class="text-xs text-slate-500 mt-1">Prueba cambiando el filtro a "Todos los ramos".</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div>
+    <p class="text-[11px] font-bold tracking-[0.14em] text-[#0B4AA2] uppercase mb-1.5">CONFIGURA TU CUENTA</p>
+    <h1 class="text-2xl font-extrabold text-slate-900 mb-2">Elige tu primer rol</h1>
+    <p class="text-sm text-slate-500 mb-6">
+        Esto sirve para preconfigurar tu perfil, pero luego podrás tener un rol diferente en cada ramo.
+    </p>
+
+    <form method="POST" class="space-y-3">
+        {% csrf_token %}
+
+        <label class="block cursor-pointer">
+            <input type="radio" name="role" value="estudiante" class="peer hidden" {% if profile.primary_role == 'estudiante' %}checked{% endif %}>
+            <div class="p-4 rounded-2xl bg-white border-2 border-slate-200 peer-checked:border-[#0B4AA2] peer-checked:bg-blue-50/40 transition flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-[#0B4AA2] flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-bold text-slate-900 text-sm">Estudiante</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Necesito ayuda o busco grupo en uno o más ramos</p>
+                </div>
+            </div>
+        </label>
+
+        <label class="block cursor-pointer">
+            <input type="radio" name="role" value="ayudante" class="peer hidden" {% if profile.primary_role == 'ayudante' %}checked{% endif %}>
+            <div class="p-4 rounded-2xl bg-white border-2 border-slate-200 peer-checked:border-[#0B4AA2] peer-checked:bg-blue-50/40 transition flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <div>
+                    <p class="font-bold text-slate-900 text-sm">Ayudante</p>
+                    <p class="text-xs text-slate-500 mt-0.5">Puedo ayudar u ofrecer clases particulares a otros estudiantes</p>
+                </div>
+            </div>
+        </label>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-[#0B4AA2] hover:bg-[#083A80] text-white font-semibold text-sm transition shadow-sm mt-4">
+            Continuar →
+        </button>
+
+        <p class="text-center text-xs text-slate-400 pt-2">
+            Podrás ser estudiante en un ramo y ayudante en otro.
+        </p>
+    </form>
+</div>
+{% endblock %}

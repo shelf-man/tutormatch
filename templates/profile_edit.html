@@ -1,0 +1,280 @@
+{% extends 'base.html' %}
+{% block content %}
+<div>
+    <p class="text-[11px] font-bold tracking-[0.14em] text-[#0B4AA2] uppercase mb-1">CONFIGURA TU PERFIL</p>
+    <h1 class="text-2xl font-extrabold text-slate-900 mb-1">Tus ramos y horarios</h1>
+    <p class="text-sm text-slate-500 mb-5">
+        Marca tus bloques libres (`H1`–`H10`) para calcular coincidencias automáticas.
+    </p>
+
+    <form method="POST" id="profile-form" class="space-y-5">
+        {% csrf_token %}
+        <input type="hidden" name="courses_json" id="courses_json">
+        <input type="hidden" name="interests_json" id="interests_json">
+        <input type="hidden" name="availability_json" id="availability_json">
+
+        <!-- Tarjeta 1: Datos básicos -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3 shadow-sm">
+            <div class="flex items-center gap-2.5 pb-1 border-b border-slate-100">
+                <span class="w-7 h-7 rounded-lg bg-blue-50 text-[#0B4AA2] flex items-center justify-center text-xs font-bold">1</span>
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900">Datos básicos</h2>
+                    <p class="text-[11px] text-slate-400">Cómo te verán en los matches</p>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre completo</label>
+                <input type="text" name="full_name" value="{{ profile.full_name }}" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0B4AA2]">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Carrera</label>
+                    <input type="text" name="career" value="{{ profile.career }}" placeholder="Ej. Ing. Informática"
+                        class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0B4AA2]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Año</label>
+                    <input type="text" name="year_label" value="{{ profile.year_label }}" placeholder="Ej. 3er año"
+                        class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0B4AA2]">
+                </div>
+            </div>
+
+            <input type="hidden" name="university" value="{{ profile.university }}">
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tarifa por módulo si haces clases (CLP)</label>
+                <input type="number" name="hourly_rate" value="{{ profile.hourly_rate }}" step="500" min="0"
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0B4AA2]">
+            </div>
+        </div>
+
+        <!-- Tarjeta 2: Mis ramos y roles -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3.5 shadow-sm">
+            <div class="flex items-center gap-2.5 pb-1 border-b border-slate-100">
+                <span class="w-7 h-7 rounded-lg bg-blue-50 text-[#0B4AA2] flex items-center justify-center text-xs font-bold">2</span>
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900">¿Qué ramos cursas o enseñas?</h2>
+                    <p class="text-[11px] text-slate-400">Puedes ser Estudiante en uno y Ayudante en otro</p>
+                </div>
+            </div>
+
+            <div id="suggested-chips" class="flex flex-wrap gap-1.5">
+                {% for cname in suggested_courses %}
+                <button type="button" data-course="{{ cname }}" onclick="toggleSuggestedCourse(this.dataset.course)"
+                    class="suggested-chip px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#0B4AA2] transition">
+                    {{ cname }}
+                </button>
+                {% endfor %}
+            </div>
+
+            <div class="flex gap-2">
+                <input type="text" id="custom-course-input" placeholder="Otro ramo..."
+                    class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#0B4AA2]">
+                <button type="button" onclick="addCustomCourse()"
+                    class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold">
+                    Agregar
+                </button>
+            </div>
+
+            <div id="selected-courses-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Tarjeta 3: Grilla Horaria UDD H1-H10 (Lunes a Sábado) -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3 shadow-sm">
+            <div class="flex items-center justify-between pb-1 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-blue-50 text-[#0B4AA2] flex items-center justify-center text-xs font-bold">3</span>
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">¿Cuándo estás libre?</h2>
+                        <p class="text-[11px] text-slate-400">Toca tus módulos libres (Lun a Sáb)</p>
+                    </div>
+                </div>
+                <span id="slots-counter" class="text-[11px] font-bold text-[#0B4AA2] bg-blue-50 px-2.5 py-1 rounded-full">0 libres</span>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 text-center items-center">
+                <div class="text-[10px] font-bold text-slate-400">Mód</div>
+                {% for code, label in days %}
+                <div class="text-[11px] font-bold text-slate-700">{{ code }}</div>
+                {% endfor %}
+
+                {% for mcode, mtime in modules %}
+                <div class="text-left pr-1 py-1">
+                    <p class="text-[11px] font-extrabold text-slate-800 leading-none">{{ mcode }}</p>
+                    <p class="text-[9px] text-slate-400 leading-tight mt-0.5">{{ mtime|slice:":5" }}</p>
+                </div>
+                {% for dcode, dlabel in days %}
+                <button type="button"
+                    data-slot="{{ dcode }}-{{ mcode }}"
+                    onclick="toggleSlot('{{ dcode }}-{{ mcode }}')"
+                    class="slot-cell h-9 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-transparent hover:border-[#0B4AA2] transition flex items-center justify-center">
+                    ✓
+                </button>
+                {% endfor %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Tarjeta 4: Intereses, Modalidad y Bio -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3.5 shadow-sm">
+            <div class="flex items-center gap-2.5 pb-1 border-b border-slate-100">
+                <span class="w-7 h-7 rounded-lg bg-blue-50 text-[#0B4AA2] flex items-center justify-center text-xs font-bold">4</span>
+                <div>
+                    <h2 class="text-sm font-bold text-slate-900">Intereses y estilo de estudio</h2>
+                    <p class="text-[11px] text-slate-400">Mejora el % de match con tus pares y tutores</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+                {% for interest in interest_options %}
+                <button type="button" data-interest="{{ interest }}" onclick="toggleInterest(this.dataset.interest)"
+                    class="interest-chip px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 transition">
+                    {{ interest }}
+                </button>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Modalidad preferida</label>
+                <div class="grid grid-cols-3 gap-2">
+                    {% for mod in modalities %}
+                    <label class="cursor-pointer">
+                        <input type="radio" name="modality" value="{{ mod }}" class="peer hidden" {% if profile.modality == mod %}checked{% endif %}>
+                        <div class="py-2 text-center rounded-xl border border-slate-200 text-xs font-semibold peer-checked:bg-[#0B4AA2] peer-checked:text-white peer-checked:border-[#0B4AA2] transition">
+                            {{ mod }}
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Presentación corta</label>
+                <textarea name="bio" rows="2" placeholder="Ej. Busco grupo para certámenes de Cálculo y puedo explicar Python."
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-[#0B4AA2]">{{ profile.bio }}</textarea>
+            </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-xl bg-[#0B4AA2] hover:bg-[#083A80] text-white font-bold text-sm transition shadow-md">
+            Empezar a hacer match →
+        </button>
+    </form>
+</div>
+
+{{ existing_courses|json_script:"existing-courses-data" }}
+{{ profile.interests|json_script:"existing-interests-data" }}
+{{ profile.availability_slots|json_script:"existing-slots-data" }}
+
+<script>
+const defaultRole = "{{ profile.primary_role|escapejs }}";
+let selectedCourses = JSON.parse(document.getElementById('existing-courses-data').textContent || '[]');
+let selectedInterests = new Set(JSON.parse(document.getElementById('existing-interests-data').textContent || '[]'));
+let selectedSlots = new Set(JSON.parse(document.getElementById('existing-slots-data').textContent || '[]'));
+
+function syncAll() {
+    document.getElementById('courses_json').value = JSON.stringify(selectedCourses);
+    document.getElementById('interests_json').value = JSON.stringify(Array.from(selectedInterests));
+    document.getElementById('availability_json').value = JSON.stringify(Array.from(selectedSlots));
+
+    // Chips ramos
+    const namesSet = new Set(selectedCourses.map(c => c.name.toLowerCase()));
+    document.querySelectorAll('.suggested-chip').forEach(btn => {
+        const active = namesSet.has(btn.dataset.course.toLowerCase());
+        btn.className = active
+            ? 'suggested-chip px-3 py-1.5 rounded-full text-xs font-bold border border-[#0B4AA2] bg-blue-50 text-[#0B4AA2] transition'
+            : 'suggested-chip px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#0B4AA2] transition';
+    });
+
+    // Lista ramos
+    const list = document.getElementById('selected-courses-list');
+    list.innerHTML = '';
+    if (selectedCourses.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-1">Selecciona al menos un ramo arriba.</p>';
+    } else {
+        selectedCourses.forEach((item, idx) => {
+            const card = document.createElement('div');
+            card.className = 'p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2';
+            card.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-900"></span>
+                    <button type="button" class="text-slate-400 hover:text-red-500 text-xs font-bold px-1">✕</button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" class="btn-est py-1.5 rounded-lg text-xs font-bold"></button>
+                    <button type="button" class="btn-ayu py-1.5 rounded-lg text-xs font-bold"></button>
+                </div>
+            `;
+            card.querySelector('span').textContent = item.name;
+            card.querySelector('button').onclick = () => { selectedCourses.splice(idx, 1); syncAll(); };
+
+            const btnEst = card.querySelector('.btn-est');
+            btnEst.textContent = 'Estudiante';
+            btnEst.className = item.role === 'estudiante'
+                ? 'btn-est py-1.5 rounded-lg text-xs font-bold bg-[#0B4AA2] text-white'
+                : 'btn-est py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200';
+            btnEst.onclick = () => { selectedCourses[idx].role = 'estudiante'; syncAll(); };
+
+            const btnAyu = card.querySelector('.btn-ayu');
+            btnAyu.textContent = 'Ayudante (Tutor)';
+            btnAyu.className = item.role === 'ayudante'
+                ? 'btn-ayu py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white'
+                : 'btn-ayu py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-600 border border-slate-200';
+            btnAyu.onclick = () => { selectedCourses[idx].role = 'ayudante'; syncAll(); };
+
+            list.appendChild(card);
+        });
+    }
+
+    // Intereses
+    document.querySelectorAll('.interest-chip').forEach(btn => {
+        const active = selectedInterests.has(btn.dataset.interest);
+        btn.className = active
+            ? 'interest-chip px-3 py-1.5 rounded-full text-xs font-bold border border-[#0B4AA2] bg-[#0B4AA2] text-white transition'
+            : 'interest-chip px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:border-[#0B4AA2] transition';
+    });
+
+    // Bloques horarios H1-H10
+    document.querySelectorAll('.slot-cell').forEach(btn => {
+        const active = selectedSlots.has(btn.dataset.slot);
+        btn.className = active
+            ? 'slot-cell h-9 rounded-lg border border-[#0B4AA2] bg-[#0B4AA2] text-xs font-bold text-white shadow-sm transition flex items-center justify-center'
+            : 'slot-cell h-9 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-transparent hover:border-[#0B4AA2] transition flex items-center justify-center';
+    });
+    document.getElementById('slots-counter').textContent = `${selectedSlots.size} libres`;
+}
+
+function toggleSuggestedCourse(name) {
+    const idx = selectedCourses.findIndex(c => c.name.toLowerCase() === name.toLowerCase());
+    if (idx >= 0) selectedCourses.splice(idx, 1);
+    else selectedCourses.push({ name, role: defaultRole });
+    syncAll();
+}
+
+function addCustomCourse() {
+    const input = document.getElementById('custom-course-input');
+    const name = input.value.trim();
+    if (name && !selectedCourses.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+        selectedCourses.push({ name, role: defaultRole });
+        syncAll();
+    }
+    input.value = '';
+}
+
+function toggleInterest(val) {
+    if (selectedInterests.has(val)) selectedInterests.delete(val);
+    else selectedInterests.add(val);
+    syncAll();
+}
+
+function toggleSlot(slot) {
+    if (selectedSlots.has(slot)) selectedSlots.delete(slot);
+    else selectedSlots.add(slot);
+    syncAll();
+}
+
+syncAll();
+</script>
+{% endblock %}
